@@ -24,9 +24,46 @@ const PATHS = {
   entry: ['M5 4h10l4 4v12H5z', 'M9 12h6', 'M9 16h4'],
 };
 
+// Menu icons: one bagel flavour per page, drawn in colour (flavour colours are the
+// --bagel-* variables in style.css, picked by the class bagel-<flavour>). Each bagel is a
+// ring with a hole; `bits` are its toppings as [x, y, radius].
+const BAGELS = {
+  overview: { flavour: 'matcha', bits: [[7, 9, 1.1], [16.5, 7.5, 1.1], [17, 15.5, 1.1], [8.5, 17, 1.1], [12, 5.2, 1]] },        // Matcha Adzuki Mochi: red beans
+  sales: { flavour: 'original', bits: [[7.5, 8, 0.6], [11, 5.5, 0.6], [16, 7, 0.6], [18, 12.5, 0.6], [15.5, 17.5, 0.6], [9.5, 18, 0.6], [6, 14, 0.6]] }, // Original: a few seeds
+  customers: { flavour: 'blueberry', bits: [[7.5, 8.5, 1.4], [16, 7.5, 1.4], [16.5, 16, 1.4], [8, 16.5, 1.4]] },             // Wild Blueberry
+  payments: { flavour: 'chocolate', bits: [[7.5, 8.5, 0.9], [12, 5.5, 0.9], [17, 9.5, 0.9], [16, 16.5, 0.9], [10, 18, 0.9], [6, 13.5, 0.9]] }, // Dark Chocolate: chips
+  stock: { flavour: 'walnut', bits: [[7.5, 8, 1.2], [16.5, 8.5, 1.2], [12, 18.3, 1.2], [6, 14.5, 0.7], [18, 14, 0.7]] },        // Wholemeal Walnut
+  tasks: { flavour: 'coffee', bits: [[8, 7.5, 1.2], [17, 10, 1.2], [9, 17.5, 1.2], [15.5, 17, 0.8]] },                        // Coffee Pecan
+  calendar: { flavour: 'reddate', bits: [[7.5, 8, 1.1], [16.5, 8, 1.1], [17, 16, 1.1], [7.5, 16, 1.1], [12, 5.2, 0.8], [12, 18.8, 0.8]] }, // Red Date Longan 五红
+  brief: { flavour: 'pandan', bits: [[7.5, 8.5, 0.8], [11.5, 5.5, 0.8], [16.5, 8, 0.8], [18, 13.5, 0.8], [14.5, 18, 0.8], [8.5, 17.5, 0.8], [5.8, 12.5, 0.8]] }, // Pandan Coconut: coconut
+  chat: { flavour: 'sweetpotato', bits: [[8, 8, 1.2], [16, 8.5, 1.2], [12, 18.3, 1.2]] },                                   // Sweet Potato Mochi
+  about: { flavour: 'sesame', bits: [[7.5, 8.5, 0.55], [11, 5.4, 0.55], [15.5, 6.5, 0.55], [18.4, 11, 0.55], [17, 16, 0.55], [12.5, 18.6, 0.55], [8, 17, 0.55], [5.6, 13, 0.55]] }, // Black Sesame Mochi
+};
+// A ring: outer circle r 9.5, hole r 3 (even-odd fill leaves the hole empty).
+const RING = 'M12 2.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19zM12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6z';
+const SHINE = 'M6.2 9.2a6.6 6.6 0 0 1 3.6-3.9';
+
 const SVG = 'http://www.w3.org/2000/svg'; // XML namespace name, not a network address
 
+function bagel(spec, cls) {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', `ico bagel bagel-${spec.flavour} ${cls}`.trim());
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const part = (tag, attrs) => {
+    const el = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.append(el);
+  };
+  part('path', { d: RING, 'fill-rule': 'evenodd', class: 'bagel-dough' });
+  part('path', { d: SHINE, class: 'bagel-shine' });
+  for (const [cx, cy, r] of spec.bits) part('circle', { cx, cy, r, class: 'bagel-bit' });
+  return svg;
+}
+
 export function icon(name, cls = '') {
+  if (BAGELS[name]) return bagel(BAGELS[name], cls);
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('class', `ico ${cls}`.trim());
